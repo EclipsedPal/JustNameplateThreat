@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: NameplateThreat
+## Notes: Shows your threat next to enemy nameplates, with the same value as the Target Frame.
+## Author: EclipsedPal
+## Version: 1.2.1
+## SavedVariables: NameplateThreatDB
+
+NameplateThreat.lua

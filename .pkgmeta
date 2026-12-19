@@ -1,0 +1,5 @@
+package-as: NameplateThreat
+
+ignore:
+  - README.md
+  - .github
