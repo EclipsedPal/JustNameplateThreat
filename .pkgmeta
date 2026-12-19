@@ -2,4 +2,5 @@ package-as: NameplateThreat
 
 ignore:
   - README.md
+  - Logo.png
   - .github
