@@ -1,4 +1,4 @@
-package-as: NameplateThreat
+package-as: JustNameplateThreat
 
 ignore:
   - README.md

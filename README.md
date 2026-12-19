@@ -1,4 +1,4 @@
-# NameplateThreat
+# JustNameplateThreat
 
 Shows your threat to the left of every enemy nameplate in **World of Warcraft: Forever**, with the same value as the Target Frame.
 
@@ -18,7 +18,7 @@ On enemies whose exact threat the game hides from addons, such as some bosses, t
 
 ## Settings
 
-Options → AddOns → NameplateThreat. No chat commands needed.
+Options → AddOns → JustNameplateThreat. No chat commands needed.
 
 | Setting | Description |
 |---|---|

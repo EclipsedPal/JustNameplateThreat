@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: NameplateThreat
+## Title: JustNameplateThreat
 ## Notes: Shows your threat next to enemy nameplates, with the same value as the Target Frame.
 ## Author: EclipsedPal
 ## Version: 1.2.2
-## IconTexture: Interface\AddOns\NameplateThreat\Logo.tga
-## SavedVariables: NameplateThreatDB
+## IconTexture: Interface\AddOns\JustNameplateThreat\Logo.tga
+## SavedVariables: JustNameplateThreatDB
 
-NameplateThreat.lua
+JustNameplateThreat.lua

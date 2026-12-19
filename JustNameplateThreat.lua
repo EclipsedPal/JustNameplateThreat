@@ -25,12 +25,12 @@ local displays = {} -- by nameplate frame (the game recycles them)
 local active = {}   -- by unit token
 
 -- Shared by every label, so resizing it resizes them all.
-local threatFont = CreateFont("NameplateThreatFont")
+local threatFont = CreateFont("JustNameplateThreatFont")
 threatFont:CopyFontObject(GameFontHighlightOutline)
 
 local function ApplyTextSize()
     local file, _, flags = threatFont:GetFont()
-    threatFont:SetFont(file, NameplateThreatDB.textSize, flags)
+    threatFont:SetFont(file, JustNameplateThreatDB.textSize, flags)
 end
 
 local function CreateDisplay(plate)
@@ -39,7 +39,7 @@ local function CreateDisplay(plate)
     display:Hide()
 
     local function CreateLabel()
-        local label = display:CreateFontString(nil, "OVERLAY", "NameplateThreatFont")
+        local label = display:CreateFontString(nil, "OVERLAY", "JustNameplateThreatFont")
         label:SetPoint("RIGHT")
         return label
     end
@@ -92,7 +92,7 @@ local function IsTankMode()
             return role == "TANK"
         end
     end
-    return NameplateThreatDB.defaultMode == MODE_TANK
+    return JustNameplateThreatDB.defaultMode == MODE_TANK
 end
 
 -- 0 = green, 0.5 = yellow, 1 = red
@@ -211,9 +211,9 @@ local function CreateOptions()
     local slider
     local function Refresh()
         for mode, radio in pairs(radios) do
-            radio:SetChecked(NameplateThreatDB.defaultMode == mode)
+            radio:SetChecked(JustNameplateThreatDB.defaultMode == mode)
         end
-        slider:SetValue(NameplateThreatDB.textSize)
+        slider:SetValue(JustNameplateThreatDB.textSize)
     end
 
     local function AddRadio(mode, text, description, anchor, x)
@@ -225,7 +225,7 @@ local function CreateOptions()
         label:SetText(text)
         radio:SetHitRectInsets(0, -(label:GetStringWidth() + 8), 0, 0)
         radio:SetScript("OnClick", function()
-            NameplateThreatDB.defaultMode = mode
+            JustNameplateThreatDB.defaultMode = mode
             Refresh()
             UpdateAll()
         end)
@@ -233,7 +233,7 @@ local function CreateOptions()
         return AddText(description, "GameFontHighlightSmall", radio, 22, -4)
     end
 
-    local title = AddText("NameplateThreat", "GameFontNormalLarge", panel, 16, -16)
+    local title = AddText("JustNameplateThreat", "GameFontNormalLarge", panel, 16, -16)
     local heading = AddText("Default mode", "GameFontNormal", title, 0, -20)
     local dpsText = AddRadio(MODE_DPS, "Dps/Healer",
         "Low threat is good: the text is green, turns yellow from 75% and red just before you pull aggro: from 105% in"
@@ -261,13 +261,13 @@ local function CreateOptions()
     slider:SetObeyStepOnDrag(true)
     local sizeValue = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     sizeValue:SetPoint("LEFT", slider, "RIGHT", 12, 0)
-    sizeValue:SetText(NameplateThreatDB.textSize)
-    local preview = panel:CreateFontString(nil, "ARTWORK", "NameplateThreatFont")
+    sizeValue:SetText(JustNameplateThreatDB.textSize)
+    local preview = panel:CreateFontString(nil, "ARTWORK", "JustNameplateThreatFont")
     preview:SetPoint("LEFT", slider, "RIGHT", 44, 0)
     preview:SetText("100%")
     slider:SetScript("OnValueChanged", function(_, value)
-        NameplateThreatDB.textSize = math.floor(value + 0.5)
-        sizeValue:SetText(NameplateThreatDB.textSize)
+        JustNameplateThreatDB.textSize = math.floor(value + 0.5)
+        sizeValue:SetText(JustNameplateThreatDB.textSize)
         ApplyTextSize()
         UpdateAll()
     end)
@@ -275,7 +275,7 @@ local function CreateOptions()
     panel:SetScript("OnShow", Refresh)
     Refresh()
 
-    Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "NameplateThreat"))
+    Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "JustNameplateThreat"))
 end
 
 local frame = CreateFrame("Frame")
@@ -291,9 +291,9 @@ frame:SetScript("OnEvent", function(_, event, unit)
     if event == "ADDON_LOADED" then
         if unit == ADDON_NAME then
             frame:UnregisterEvent("ADDON_LOADED")
-            NameplateThreatDB = NameplateThreatDB or {}
-            NameplateThreatDB.defaultMode = NameplateThreatDB.defaultMode or MODE_DPS
-            NameplateThreatDB.textSize = NameplateThreatDB.textSize or DEFAULT_TEXT_SIZE
+            JustNameplateThreatDB = JustNameplateThreatDB or {}
+            JustNameplateThreatDB.defaultMode = JustNameplateThreatDB.defaultMode or MODE_DPS
+            JustNameplateThreatDB.textSize = JustNameplateThreatDB.textSize or DEFAULT_TEXT_SIZE
             ApplyTextSize()
             CreateOptions()
         end
