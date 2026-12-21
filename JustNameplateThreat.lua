@@ -6,6 +6,7 @@
 local ADDON_NAME = ...
 
 local UPDATE_INTERVAL = 0.5 -- same as TargetFrameMixin:OnUpdate
+local THREAT_STATE_ORANGE = 2
 
 local MODE_DPS, MODE_TANK = "DPS", "TANK"
 
@@ -118,11 +119,26 @@ local function GetPullPercentage(raw, scaled)
     return DEFAULT_PULL_AT
 end
 
+-- Same colors as the number on the Target Frame: the game's color for the
+-- threat state, orange when a tank does not have aggro.
+local function SetTargetFrameColor(label, hasAggro, state)
+    if not hasAggro and PlayerUtil.IsPlayerEffectivelyTank() then
+        state = THREAT_STATE_ORANGE
+    end
+    if state and not issecret(state) then
+        label:SetTextColor(GetThreatStatusColor(state))
+    else
+        label:SetTextColor(1, 1, 1)
+    end
+end
+
 -- Having aggro is always red for Dps/Healer, not having it always is for Tank.
 -- "state" is the game's 0-3 threat state: it stays readable on enemies (bosses)
 -- whose exact percentage is hidden from addons.
 local function SetColor(label, value, hasAggro, tankMode, state, pullAt)
-    if not tankMode and value and not issecret(value) and value < 0.5 then
+    if JustNameplateThreatDB.targetFrameColors then
+        SetTargetFrameColor(label, hasAggro, state)
+    elseif not tankMode and value and not issecret(value) and value < 0.5 then
         SetDangerColor(label, 0) -- shown as 0%: no threat to worry about, even with aggro
     elseif (hasAggro or false) ~= tankMode then
         SetDangerColor(label, 1)
@@ -154,8 +170,11 @@ local function Update(unit)
         return
     end
 
-    local isTanking, _, scaledPercentage, rawPercentage = UnitDetailedThreatSituation("player", unit)
+    local isTanking, detailedState, scaledPercentage, rawPercentage = UnitDetailedThreatSituation("player", unit)
     local state = UnitThreatSituation("player", unit)
+    if detailedState and not issecret(detailedState) then
+        state = detailedState
+    end
     if issecret(isTanking) and not issecret(state) then
         isTanking = state ~= nil and state >= 2
     end
@@ -208,10 +227,14 @@ local function CreateOptions()
     end
 
     local radios = {}
-    local slider
+    local checkbox, slider
     local function Refresh()
+        local targetFrameColors = JustNameplateThreatDB.targetFrameColors
+        checkbox:SetChecked(targetFrameColors)
         for mode, radio in pairs(radios) do
             radio:SetChecked(JustNameplateThreatDB.defaultMode == mode)
+            radio:SetEnabled(not targetFrameColors)
+            radio:SetAlpha(targetFrameColors and 0.5 or 1)
         end
         slider:SetValue(JustNameplateThreatDB.textSize)
     end
@@ -234,7 +257,24 @@ local function CreateOptions()
     end
 
     local title = AddText("JustNameplateThreat", "GameFontNormalLarge", panel, 16, -16)
-    local heading = AddText("Default mode", "GameFontNormal", title, 0, -20)
+    local colorHeading = AddText("Colors", "GameFontNormal", title, 0, -20)
+    checkbox = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    checkbox:SetSize(26, 26)
+    checkbox:SetPoint("TOPLEFT", colorHeading, "BOTTOMLEFT", -4, -6)
+    local checkboxLabel = checkbox:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    checkboxLabel:SetPoint("LEFT", checkbox, "RIGHT", 4, 1)
+    checkboxLabel:SetText("Use the Target Frame colors")
+    checkbox:SetHitRectInsets(0, -(checkboxLabel:GetStringWidth() + 8), 0, 0)
+    checkbox:SetScript("OnClick", function(self)
+        JustNameplateThreatDB.targetFrameColors = self:GetChecked() and true or false
+        Refresh()
+        UpdateAll()
+    end)
+    local colorText = AddText("The text has the color the game gives to the number on the Target Frame: gray for low threat,"
+        .. " yellow when you are above the current target, orange when you are losing aggro, red when you have it."
+        .. " If you are a tank, it is orange while you do not have aggro. Turn it off to use the modes below.",
+        "GameFontHighlightSmall", checkbox, 30, -2)
+    local heading = AddText("Default mode", "GameFontNormal", colorText, -26, -20)
     local dpsText = AddRadio(MODE_DPS, "Dps/Healer",
         "Low threat is good: the text is green, turns yellow from 75% and red just before you pull aggro: from 105% in"
         .. " melee range (you pull at 110%), from 125% at range (you pull at 130%). It is always red while you have aggro, except at 0%.", heading, 0)
@@ -293,6 +333,9 @@ frame:SetScript("OnEvent", function(_, event, unit)
             frame:UnregisterEvent("ADDON_LOADED")
             JustNameplateThreatDB = JustNameplateThreatDB or {}
             JustNameplateThreatDB.defaultMode = JustNameplateThreatDB.defaultMode or MODE_DPS
+            if JustNameplateThreatDB.targetFrameColors == nil then
+                JustNameplateThreatDB.targetFrameColors = true
+            end
             JustNameplateThreatDB.textSize = JustNameplateThreatDB.textSize or DEFAULT_TEXT_SIZE
             ApplyTextSize()
             CreateOptions()

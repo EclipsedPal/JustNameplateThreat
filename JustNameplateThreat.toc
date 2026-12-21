@@ -2,7 +2,7 @@
 ## Title: JustNameplateThreat
 ## Notes: Shows your threat next to enemy nameplates, with the same value as the Target Frame.
 ## Author: EclipsedPal
-## Version: 1.2.2
+## Version: 1.3.0
 ## IconTexture: Interface\AddOns\JustNameplateThreat\Logo.tga
 ## SavedVariables: JustNameplateThreatDB
 ## X-Curse-Project-ID: 1886701
